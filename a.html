@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin</title>
+  <link rel="website icon " type="png" href="IMG/logo.png">
+  
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+    import { getAuth,signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+    import { getDatabase, ref, onValue, update, get } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCac457phUXa0buXp3040mUPjTqdk22Gog",
+        authDomain: "pykdatabase.firebaseapp.com",
+        databaseURL: "https://pykdatabase-default-rtdb.asia-southeast1.firebasedatabase.app/",
+        projectId: "pykdatabase",
+        storageBucket: "pykdatabase.firebasestorage.app",
+        messagingSenderId: "316783477751",
+        appId: "1:316783477751:web:1071c2b8ec7c5b78f0a4f2"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+  
+    // ดึงข้อมูลทริปจาก Firebase และแสดงผลใน trips-container
+    const tripsContainer = document.getElementById('trips-container');
+    const tripsRef = ref(db, 'trips/');
+
+    onValue(tripsRef, (snapshot) => {
+  tripsContainer.innerHTML = ''; // ล้างข้อมูลเก่า
+  if (snapshot.exists()) {
+    snapshot.forEach((childSnapshot) => {
+      const tripKey = childSnapshot.key; // Key หลักของทริป
+      const trip = childSnapshot.val();
+
+      const tripImage = trip.tripImage || 'IMG/icon/default-trip.png';
+      const tripCode = trip.tripCode || 'No Trip Code';
+      const tripName = trip.tripName || 'No Trip Name';
+      const tripDays = trip.totalDays || 0;
+      const tripNights = trip.totalNights || 0;
+      const departureDate = trip.startDate || 'ไม่ระบุ';
+
+      const tripElement = document.createElement('div');
+      tripElement.className = 'trip-card';
+      tripElement.innerHTML = `
+        <img src="${tripImage}" alt="${tripName}" class="trip-image">
+        <div class="trip-info">
+          <h2>${tripCode}</h2>
+          <h3>${tripName}</h3>
+          <p>${tripDays} วัน ${tripNights} คืน</p>
+          <p>วันที่เดินทาง: ${departureDate}</p>
+          <button class="join-button" onclick="editTrip('${tripKey}')">ดูเพิ่มเติม</button>
+        </div>
+      `;
+      tripsContainer.appendChild(tripElement);
+    });
+  } else {
+    tripsContainer.innerHTML = '<p>No trips found.</p>';
+  }
+});
+
+window.editTrip = (tripKey) => {
+  const tripRef = ref(db, `trips/${tripKey}`); // สร้างอ้างอิงไปยัง tripKey ใน Firebase
+
+  console.log('Fetching trip with key:', tripKey); // Debugging
+
+  get(tripRef) // ใช้ฟังก์ชัน get เพื่อดึงข้อมูล
+    .then((snapshot) => {
+      if (snapshot.exists()) {
+        const tripData = snapshot.val();
+        console.log('Trip data fetched:', tripData); // Debugging
+
+        // บันทึกข้อมูลลงใน localStorage
+        localStorage.setItem('editTripData', JSON.stringify({ tripKey, ...tripData }));
+
+        // ไปยังหน้าแก้ไข
+        window.location.href = 'addtipforadmin.html';
+      } else {
+        alert('Trip not found.');
+        console.log('Trip not found for key:', tripKey); // Debugging
+      }
+    })
+    .catch((error) => {
+      console.error('Error loading trip:', error);
+    });
+};
+
+
+
+    // นาฟบาร์
+    function loadNavbar() {
+      fetch('navbaradmin.html')
+        .then((response) => {
+          if (!response.ok) throw new Error('Failed to load navbar');
+          return response.text();
+        })
+        .then((html) => {
+          const navbarContainer = document.querySelector('.header');
+          navbarContainer.innerHTML = html;
+
+          const dropdownBtn = document.querySelector('.dropdown-btn');
+          dropdownBtn.addEventListener('click', toggleDropdown);
+        })
+        .catch((error) => console.error('Error loading navbar:', error));
+    }
+
+    function toggleDropdown() {
+      const menu = document.querySelector('.menu');
+      const sidebar = document.querySelector('.sidebar');
+      const profile = document.querySelector('.profile');
+
+      menu.classList.toggle('open');
+      sidebar.classList.toggle('open');
+      profile.classList.toggle('open');
+
+      if (menu.classList.contains('open')) {
+        document.addEventListener('click', closeDropdownOnOutsideClick);
+      } else {
+        document.removeEventListener('click', closeDropdownOnOutsideClick);
+      }
+    }
+
+    function closeDropdownOnOutsideClick(event) {
+      const menu = document.querySelector('.menu');
+      const sidebar = document.querySelector('.sidebar');
+      const profile = document.querySelector('.profile');
+
+      if (!menu.contains(event.target) && !sidebar.contains(event.target) && !profile.contains(event.target)) {
+        menu.classList.remove('open');
+        sidebar.classList.remove('open');
+        profile.classList.remove('open');
+        document.removeEventListener('click', closeDropdownOnOutsideClick);
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadNavbar();
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            const userId = user.uid;
+            const userRef = ref(db, `users/${userId}`);
+
+            onValue(userRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const userData = snapshot.val();
+                    const username = userData.username || 'User';
+                    document.getElementById('username-displayDrop').innerText = `สวัสดี, ${username}`;
+
+                    const profilePicture = userData.profilePicture
+                        ? data:image/png;base64,${userData.profilePicture}
+                        : 'IMG/icon/default-profile.png';
+                    document.getElementById('profile-pictureDrop').src = profilePicture;
+                } else {
+                    console.error('User data not found.');
+                }
+            });
+        } else {
+            console.error('No user is logged in.');
+            window.location.href = 'login.html';
+        }
+    });   
+
+    window.logout = function () {
+      signOut(auth)
+        .then(() => {
+          alert("คุณได้ออกจากระบบเรียบร้อยแล้ว!");
+          window.location.href = "login.html";
+        })
+        .catch((error) => {
+          console.error("เกิดข้อผิดพลาดในการออกจากระบบ:", error.message);
+          alert("เกิดข้อผิดพลาดในการออกจากระบบ กรุณาลองอีกครั้ง");
+        });
+    };
+
+  </script>
+
+<style>
+  /* General Layout */
+  .all {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    justify-content: center;
+    align-items: center;
+    background-image: url('IMG/bg2.png');
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Navbar */
+  .header {
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 200px;
+  
+    box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1;
+  }
+
+  /* Main Content */
+  .journey {
+    margin-left: 250px;
+    padding: 30px;
+    border-radius: 10px;
+    overflow: auto;
+    width: 100%;
+    max-width: 1200px; 
+    height: 100vh;
+  }
+
+  .journey h2 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #000204;
+  }
+
+  #trips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* Trip Card Styling */
+  .trip-card {
+    margin-left: 20px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    width: 300px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .trip-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Image inside card */
+  .trip-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .trip-info {
+    padding: 10px;
+    text-align: center;
+  }
+
+  .trip-info h4 {
+    font-size: 10px;
+    font-weight: 600;
+    color: #007bff;
+    margin-bottom: 10px;
+  }
+
+  .trip-info h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 10px;
+  }
+
+  .trip-info h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 10px;
+  }
+
+  .trip-info p {
+    font-size: 14px;
+    margin: 5px 0;
+    color: #666;
+  }
+
+  .trip-info small {
+    font-size: 12px;
+    color: #999;
+  }
+
+  .join-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .join-button:hover {
+    background-color: #0056b3;
+  }
+
+  /* New Trip Button */
+  .new {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 70px;
+    height: 70px;
+    background-color: #0051a7;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+  }
+
+  .new:hover {
+    background-color: #90c6ff;
+  }
+
+  /* Mobile responsiveness */
+  @media (max-width: 768px) {
+    .header {
+      width: 10px;
+  
+      box-shadow: none;
+      
+    }
+
+    .journey {
+      margin-left: 0;
+      margin-right: auto;
+      width: 100%;
+      max-width: 768px;
+      padding: 15px;
+      box-sizing: border-box;
+      box-shadow: none;
+
+    }
+
+    #trips-container {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .trip-card {
+      width: 90%;
+    }
+  }
+</style>
+
+</head>
+<body>
+  <div class="all">
+   <!-- Navbar-->
+   <div class="home-user">
+    <div class="overlap-group-wrapper">
+      <!-- Navbar will be loaded here -->
+      <div class="header col

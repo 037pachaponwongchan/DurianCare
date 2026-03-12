@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Image Model</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            background-color: #f0fdf4; /* สีเขียวอ่อน */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            border: 1px solid #d1e7d1; /* ขอบที่เป็นสีเขียวอ่อน */
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #388e3c; /* สีเขียวเข้ม */
+            margin-bottom: 20px;
+        }
+
+        button, input {
+            margin: 10px 0;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #388e3c; /* สีเขียวเข้ม */
+            color: white;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background-color: #2c6d29; /* สีเขียวเข้มกว่าเมื่อ hover */
+        }
+
+        #webcam-container, #image-container {
+            margin-top: 20px;
+        }
+
+        canvas {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #label-container div {
+            font-size: 18px;
+            margin-top: 10px;
+            color: #555;
+        }
+
+        #disease-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f8e9; /* สีเขียวอ่อน */
+            border: 1px solid #d1e7d1; /* ขอบสีเขียวอ่อน */
+            border-radius: 5px;
+            display: none;
+            font-size: 16px;
+            color: #388e3c; /* สีเขียวเข้ม */
+        }
+
+        #disease-info a {
+            color: #388e3c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        #disease-info a:hover {
+            text-decoration: underline;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            background-color: #e8f5e9; /* สีเขียวอ่อนเมื่อ hover */
+            border: 1px solid #d1e7d1;
+            cursor: pointer;
+        }
+
+        input[type="file"]:hover {
+            background-color: #c8e6c9; /* สีเขียวที่เข้มกว่าเมื่อ hover */
+        }
+
+        #scan-history-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .scan-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .scan-item p {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 600px) {
+            #container {
+                width: 90%;
+                padding: 20px;
+            }
+
+            button, input {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            canvas {
+                width: 100%;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+        .scan-item a {
+    color: #1cb729; /* สีแดงเข้ม */
+    font-weight: bold;
+    text-decoration: none; /* ไม่ต้องขีดเส้นใต้ */
+    transition: color 0.3s ease-in-out;
+}
+
+.scan-item a:hover {
+    color: #1cb729; /* สีแดงเข้มขึ้นเมื่อ hover */
+    text-decoration: underline; /* ขีดเส้นใต้เมื่อ hover */
+}
+
+    </style>
+</head>
+<body>
+ 
+        <div id="container">
+            <h2> บริการตรวจวินิจฉัยโรค</h2>
+            <button type="button" onclick="startWebcam()">เปิดกล้อง</button>
+            <button type="button" onclick="stopWebcam()">ปิดกล้อง</button>
+            <button type="button" onclick="toggleCamera()"> สลับกล้อง</button>
+            <button onclick="showScanHistory()">ดูประวัติการสแกน</button>
+            <input type="file" id="upload-input" accept="image/*" onchange="handleImageUpload(event)" />
+            <div id="countdown-display" style="display: none;">เริ่มใน 5 วินาที</div> <!-- ซ่อนตัวนับเวลาตั้งแต่เริ่มต้น -->
+            <div id="webcam-container"></div>
+            <div id="image-container"></div>
+            <div id="label-container"></div>
+            <div id="disease-info"></div>
+            <div id="loading" style="display: none;">กำลังโหลด...</div>
+            <div id="toast" style="display: none;"></div>
+            <div id="scan-history-container"></div>
+        
+
+        </div>
+    
+        <!-- Include Firebase SDK v8 -->
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    
+        <script>
+            const firebaseConfig = {
+                apiKey: "AIzaSyDDt0DeKXdJOKQ1eY7TAMuLxX3gU4bvV4c",
+                authDomain: "mywebapp-73bd0.firebaseapp.com",
+                projectId: "mywebapp-73bd0",
+                storageBucket: "mywebapp-73bd0.firebasestorage.app",
+                messagingSenderId: "439566013123",
+                appId: "1:439566013123:web:046b7985c4ee4ff3b58876",
+                measurementId: "G-1REHELSW3P"
+            };
+    
+            firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+    
+            const URL = "./my_model/";
+            let model, webcam, labelContainer, maxPredictions, imageCanvas, imageCtx;
+            let currentCameraIndex = 0;
+            let cameras = [];
+    
+            const diseaseLinks = {
+                "Healthy": "healthy.html",
+                "อาการปกติ": "/data/main/t.html",
+                "โรคไฟทอปธอรา": "/data/main/Phytophthora.html",
+                "โรคราฟิวซาเรียม": "/data/main/Fusarium solan.html"
+            };
+    
+            async function loadModel() {
+                try {
+                    const modelURL = URL + "model.json";
+                    const metadataURL = URL + "metadata.json";
+                    model = await tmImage.load(modelURL, metadataURL);
+                    maxPredictions = model.getTotalClasses();
+                    labelContainer = document.getElementById("label-container");
+                    labelContainer.innerHTML = "";
+                    for (let i = 0; i < maxPredictions; i++) {
+                        labelContainer.appendChild(document.createElement("div"));
+                    }
+                } catch (error) {
+                    console.error("Error loading model:", error);
+                    alert("ไม่สามารถโหลดโมเดลได้ กรุณาลองใหม่");
+                }
+            }
+let webcamStarted = false;  // ตัวแปรสำหรับเช็คว่าเว็บแคมเริ่มทำงานหรือยัง
+const setupDelay = 5000;  // เวลาหน่วง 5 วินาที (5000 ms)
+let countdown = setupDelay / 1000;  // แปลงเวลาเป็นวินาที
+let countdownTimer;
+async function startWebcam() {
+    // ซ่อนการนับเวลาทันทีเมื่อเริ่มต้น
+    document.getElementById("countdown-display").style.display = "none"; 
+
+    if (webcamStarted) return; // ถ้ามีกล้องอยู่แล้วจะไม่เปิดกล้องใหม่
+    document.getElementById("loading").style.display = "block"; // แสดงข้อความกำลังโหลด
+    await setupCamera();
+    document.getElementById("loading").style.display = "none"; // ซ่อนข้อความกำลังโหลด
+
+    if (cameras.length > 0) {
+        try {
+            const videoConstraints = {
+                facingMode: 'environment', // กล้องหลัง
+                width: { ideal: 1280 }, // ความละเอียดของกล้อง
+                height: { ideal: 720 }
+            };
+            if (isMobile()) {
+                webcam = new tmImage.Webcam(200, 200, true, cameras[currentCameraIndex].deviceId, videoConstraints);
+            } else {
+                webcam = new tmImage.Webcam(200, 200, true, cameras[currentCameraIndex].deviceId);
+            }
+            await webcam.setup();
+            currentStream = webcam.stream; // กำหนด currentStream
+            await webcam.play();
+            document.getElementById("webcam-container").innerHTML = "";
+            document.getElementById("webcam-container").appendChild(webcam.canvas);
+            webcamStarted = true; // ตั้งค่าตัวแปรว่ากล้องเริ่มทำงานแล้ว
+
+            // แสดงการนับเวลาเมื่อกล้องเริ่มทำงาน
+            document.getElementById("countdown-display").style.display = "block"; 
+
+            countdown = setupDelay / 1000; // รีเซ็ตการนับถอยหลัง
+            countdownTimer = setInterval(() => {
+                countdown--; // ลดค่าของตัวนับเวลา
+                document.getElementById("countdown-display").innerText = `เริ่มใน ${countdown} วินาที`;
+
+                if (countdown <= 0) {
+                    clearInterval(countdownTimer);  // หยุดการนับเวลา
+                    document.getElementById("countdown-display").style.display = "none"; // ซ่อนการนับเวลา
+                    window.requestAnimationFrame(webcamLoop);  // เริ่มการทำนาย
+                }
+            }, 1000);  // ทุกๆ 1 วินาที
+        } catch (error) {
+            console.error("Error starting webcam:", error);
+            alert("ไม่สามารถเปิดกล้องได้ กรุณาลองใหม่");
+        }
+    } else {
+        alert("ไม่พบกล้อง!");
+    }
+}
+
+
+// ฟังก์ชันตรวจสอบว่าเป็นมือถือหรือไม่
+function isMobile() {
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+    
+            async function setupCamera() {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                cameras = devices.filter(device => device.kind === 'videoinput');
+                if (cameras.length > 0) {
+                    currentCameraIndex = 0;
+                } else {
+                    alert("ไม่พบกล้อง!");
+                }
+            }
+    
+            function toggleCamera() {
+                if (cameras.length > 1) {
+                    // สลับกล้องโดยการเปลี่ยน currentCameraIndex
+                    currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+                    stopWebcam(); // หยุดกล้องที่ใช้งานอยู่
+                    startWebcam(); // เริ่มกล้องใหม่
+                } else {
+                    alert("ไม่มีกล้องหลายตัวให้สลับ!");
+                }
+            }
+    // ฟังก์ชันหยุดการใช้งานเว็บแคม
+function stopWebcam() {
+    if (!webcamStarted || !currentStream) {
+        console.log("Webcam is not started or no stream found");
+        return;  // ถ้าเว็บแคมยังไม่เริ่มหรือไม่มี stream ให้หยุดการทำงาน
+    }
+
+    // หยุดการแสดงผลจากกล้อง
+    // const video = document.getElementById("webcam");
+    // video.srcObject = null;
+
+    // ปิดการเชื่อมต่อกับเว็บแคม
+    const tracks = currentStream.getTracks();
+    tracks.forEach(track => track.stop());  // ปิดการทำงานของแต่ละ track
+    currentStream = null;
+    webcam.stop(); // หยุดการทำงานของเว็บแคม
+    document.getElementById("webcam-container").innerHTML = ""; // ลบเนื้อหาใน webcam-container
+    webcamStarted = false;
+    console.log("Webcam stopped");
+}
+           
+
+            let hasPredicted = false; // Flag to check if prediction has already been made
+            async function webcamLoop() {
+    if (webcam) {
+        webcam.update(); // อัพเดตภาพจากเว็บแคม
+        await predict(webcam.canvas); // ทำนายเมื่อมีการอัพเดต
+        stopWebcam(); // หยุดกล้องหลังจากทำนาย
+    }
+}
+    
+async function predict(source) {
+    if (!model) await loadModel(); // โหลดโมเดลถ้ายังไม่ได้โหลด
+    const prediction = await model.predict(source); // ทำนายผล
+    displayPrediction(prediction); // แสดงผลการทำนาย
+    stopWebcam(); // หยุดกล้องหลังจากทำนาย
+    hasPredicted = true; // ตั้งค่าว่าทำนายแล้ว
+}
+function displayPrediction(prediction) {
+    let highestPrediction = prediction.reduce((prev, curr) => (prev.probability > curr.probability ? prev : curr)); 
+    labelContainer.innerHTML = ""; // Clear previous data
+
+    // Display all predictions as percentages
+    prediction.forEach(pred => {
+        const classPrediction = `${pred.className}: ${(pred.probability * 100).toFixed(2)}%`; // Multiply by 100 and format as percentage
+        let div = document.createElement("div");
+        div.innerText = classPrediction;
+        labelContainer.appendChild(div);
+    });
+
+    if (highestPrediction.probability >= 0.7) {
+        showDiseaseInfo(highestPrediction.className); // Display disease info
+        saveScanHistory(highestPrediction); // Save scan history
+        lastPrediction = highestPrediction.className; // Save last disease name
+    } else {
+        document.getElementById("disease-info").style.display = "block";
+        document.getElementById("disease-info").innerHTML = "<p>ระบุไม่ได้</p>";
+    }
+}
+            function saveScanHistory(prediction) {
+                const user = firebase.auth().currentUser;
+                if (!user) {
+                    alert("กรุณาเข้าสู่ระบบก่อนบันทึกประวัติการสแกน");
+                    return;
+                }
+    
+                const scanData = {
+                    disease: prediction.className,
+                    probability: (prediction.probability * 100).toFixed(2),
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+    
+                db.collection("users").doc(user.uid).collection("scanHistory").add(scanData)
+                    .then(() => {
+                        console.log("บันทึกประวัติการสแกนสำเร็จ");
+                    })
+                    .catch((error) => {
+                        console.error("เกิดข้อผิดพลาดในการบันทึก:", error);
+                        alert("ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+                    });
+            }
+    
+            function showDiseaseInfo(disease) {
+                const diseaseLink = diseaseLinks[disease];
+                const infoContainer = document.getElementById("disease-info");
+                if (!diseaseLink) {
+                    infoContainer.style.display = "none";
+                    return;
+                }
+    
+                infoContainer.style.display = "block";
+                infoContainer.innerHTML = `
+                    <p>Detected Disease: <strong>${disease}</strong></p>
+                    <a href="${diseaseLink}" target="_blank">คลิกที่นี่เพื่อดูข้อมูลเพิ่มเติมเกี่ยวกับโรคที่เป็น ${disease}</a>
+                    <div style="margin-top: 10px;">
+                        <button onclick="goToMainPage()">กลับไปที่หน้าหลัก</button>
+                    </div>
+                `;
+            }
+    
+            function goToMainPage() {
+                window.location.href = "/data/main/menu.html";
+            }
+            function showScanHistory() {
+    const user = firebase.auth().currentUser;
+    if (!user) {
+        alert("กรุณาเข้าสู่ระบบเพื่อดูประวัติการสแกน");
+        return;
+    }
+
+    const historyContainer = document.getElementById("scan-history-container");
+    historyContainer.innerHTML = "กำลังโหลดประวัติ...";
+
+    db.collection("users").doc(user.uid).collection("scanHistory").orderBy("timestamp", "desc").get()
+        .then((querySnapshot) => {
+            if (querySnapshot.empty) {
+                historyContainer.innerHTML = "ไม่มีประวัติการสแกน";
+                return;
+            }
+
+            // ถ้ามีการสแกนมากกว่า 5 ครั้ง
+            if (querySnapshot.size > 5) {
+                // ลบการสแกนเก่าที่สุด (มากกว่า 5 รายการ)
+                const scansToDelete = querySnapshot.docs.slice(5); // เลือกเอกสารที่เกินมา
+                scansToDelete.forEach((scanDoc) => {
+                    scanDoc.ref.delete()
+                        .then(() => {
+                            console.log("ลบประวัติการสแกนเก่าเรียบร้อยแล้ว");
+                        })
+                        .catch((error) => {
+                            console.error("เกิดข้อผิดพลาดในการลบประวัติการสแกนเก่า:", error);
+                        });
+                });
+            }
+
+            historyContainer.innerHTML = "";
+            querySnapshot.forEach((doc) => {
+                const scan = doc.data();
+                const disease = scan.disease;
+                const treatmentLinks = {
+                    "Healthy": "healthy_treatment.html",
+                    "โรคไฟทอปธอรา": "/data/main/Phytophthora.html",
+                    "โรคราฟิวซาเรียม": "/data/main/Fusarium solan.html"
+                };
+
+                const scanElement = document.createElement("div");
+                scanElement.classList.add("scan-item");
+                scanElement.innerHTML = `
+                    <p>โรคที่ทำนาย: <strong>${disease}</strong></p>
+                    <p>เปอร์เซ็นต์ความแม่นยำ: ${scan.probability}%</p>
+                    <p>วันที่: ${new Date(scan.timestamp?.seconds * 1000).toLocaleString()}</p>
+                    <a href="${treatmentLinks[disease] || '#'}" target="_blank">ดูวิธีการรักษา</a>
+                    <br>
+                    <button onclick="deleteScanHistory('${doc.id}')">ลบ</button>
+                    <hr>
+                `;
+                historyContainer.appendChild(scanElement);
+            });
+        })
+        .catch((error) => {
+            console.error("เกิดข้อผิดพลาดในการดึงประวัติการสแกน:", error);
+        });
+}
+
+            function deleteScanHistory(docId) {
+    const user = firebase.auth().currentUser;
+    if (!user) {
+        alert("กรุณาเข้าสู่ระบบเพื่อทำการลบประวัติการสแกน");
+        return;
+    }
+
+    db.collection("users").doc(user.uid).collection("scanHistory").doc(docId).delete()
+        .then(() => {
+            console.log("ประวัติการสแกนถูกลบเรียบร้อยแล้ว");
+            showScanHistory(); // รีเฟรชการแสดงผลประวัติการสแกน
+        })
+        .catch((error) => {
+            console.error("เกิดข้อผิดพลาดในการลบประวัติการสแกน:", error);
+            alert("ไม่สามารถลบประวัติการสแกนได้ กรุณาลองใหม่อีกครั้ง");
+        });
+}
+
+            function clearScanHistory() {
+                const user = auth.currentUser;
+                if (!user) {
+                    alert("กรุณาเข้าสู่ระบบเพื่อทำการลบประวัติการสแกน");
+                    return;
+                }
+    
+                db.collection("users").doc(user.uid).collection("scanHistory").get()
+                    .then((querySnapshot) => {
+                        querySnapshot.forEach((doc) => {
+                            doc.ref.delete();
+                        });
+                        document.getElementById("scan-history-container").innerHTML = "ประวัติการสแกนถูกลบเรียบร้อยแล้ว";
+                    })
+                    .catch((error) => {
+                        console.error("เกิดข้อผิดพลาดในการลบประวัติการสแกน:", error);
+                    });
+            }
+            function handleImageUpload(event) {
+    stopWebcam(); // หยุดการสแกนจากเว็บแคม
+    const file = event.target.files[0]; // รับไฟล์จากอินพุต
+    if (file && file.type.startsWith("image/")) { // ตรวจสอบว่าเป็นไฟล์รูปภาพ
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = async function() {
+                // ตรวจสอบว่า imageCanvas ยังไม่ได้ถูกสร้าง
+                if (!imageCanvas) {
+                    imageCanvas = document.createElement("canvas");
+                    imageCanvas.width = 200;  // กำหนดขนาดของ canvas
+                    imageCanvas.height = 200; 
+                    imageCtx = imageCanvas.getContext("2d");
+                    document.getElementById("image-container").innerHTML = "";  // ลบเนื้อหาเก่า
+                    document.getElementById("image-container").appendChild(imageCanvas);  // แสดง canvas
+                }
+                
+                // ล้าง canvas ก่อนวาดภาพใหม่
+                imageCtx.clearRect(0, 0, imageCanvas.width, imageCanvas.height);
+                // วาดภาพจากไฟล์ที่อัปโหลด
+                imageCtx.drawImage(img, 0, 0, imageCanvas.width, imageCanvas.height);
+                
+                // เรียกใช้ฟังก์ชันทำนายภาพ
+                await predict(imageCanvas); // เริ่มต้นการทำนาย
+            };
+            
+            // กำหนดแหล่งที่มาของรูปภาพจาก base64
+            img.src = e.target.result;
+        };
+        reader.onerror = function(error) {
+            console.error("Error reading file: ", error);
+            alert("เกิดข้อผิดพลาดในการอ่านไฟล์");
+        };
+        
+        reader.readAsDataURL(file); // อ่านไฟล์เป็น base64
+    } else {
+        alert("โปรดอัพโหลดไฟล์ภาพเท่านั้น");
+    }
+}
+
+        </script>
+    </body>
+    </html>

@@ -1,0 +1,236 @@
+body {
+    background-color: #f0f0f0; /* เปลี่ยนสีพื้นหลังนอก container */
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+}
+
+.container {
+    background-color: white; /* พื้นหลังของเนื้อหา */
+    border-radius: 20px; /* ทำให้มุมของ container โค้งมน */
+    margin: 20px auto; /* จัดให้อยู่กึ่งกลาง */
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* เพิ่มมิติ */
+    max-width: 1200px; /* กำหนดความกว้าง */
+}
+header {
+    background: linear-gradient(90deg, #4CAF50, #388E3C); /* สีเขียวไล่เฉด */
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 0 0 15px 15px; /* ทำมุมโค้งที่ด้านล่าง */
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    background-color: #388E3C;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    margin: 0 15px;
+    font-size: 1.1em;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #FFC107;
+}
+
+.hero {
+    text-align: center;
+    padding: 70px 20px;
+    background-image: url('/data/image/IMG_1950.jpeg'); /* ใส่ภาพพื้นหลัง */
+    background-size: cover;
+    background-position: center;
+    color: white;
+    box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    height: 100vh; /* เต็มจอแนวตั้ง */
+}
+
+.hero h1 {
+    font-size: 3.5em;
+    margin: 0;
+    font-weight: 700;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.hero p {
+    font-size: 1.5em;
+    margin: 20px 0;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.hero button {
+    background-color: #FFC107; /* สีเหลืองมะนาว */
+    border: none;
+    padding: 15px 40px;
+    color: white;
+    font-size: 1.2em;
+    cursor: pointer;
+    border-radius: 50px;
+    transition: background-color 0.3s, transform 0.3s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.hero button:hover {
+    background-color: #FFA000;
+    transform: scale(1.1);
+}
+
+.content {
+    padding: 40px 5%;
+    background: transparent; /* ปรับให้โปร่งใสเหมือนพื้นหลัง */
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+.content h2 {
+    color: #2E7D32;
+    text-align: center;
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+.content .info {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.content .info div {
+    flex: 1;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    max-width: 300px;
+    text-align: center;
+}
+
+.content .info div h3 {
+    margin: 0;
+    font-size: 1.5em;
+    color: #388E3C;
+}
+
+.content .info div p {
+    font-size: 1em;
+    color: #555;
+    margin-top: 10px;
+}
+
+footer {
+    background: linear-gradient(90deg, #388E3C, #4CAF50);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-size: 1em;
+    width: 100%;
+    border-radius: 15px 15px 0 0; /* ทำมุมโค้งที่ด้านบนของ footer */
+}
+/* สไตล์พื้นฐานสำหรับ dropdown */
+.dropdown {
+    position: absolute; left:  0;
+    display: inline-block;
+    font-family: Arial, sans-serif;
+    
+}
+
+/* ปุ่ม dropdown */
+.dropdown-toggle {
+    background: none;
+    border: none;
+    font-size: 1em;
+    color: blue;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+   
+}
+
+/* รูปโปรไฟล์ */
+.avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+/* ลูกศร */
+.arrow {
+    font-size: 0.8em;
+    margin-left: 5px;
+}
+
+/* เมนู dropdown */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    background-color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    list-style-type: none;
+    padding: 10px 0;
+    margin: 0;
+    border-radius: 5px;
+    z-index: 1000;
+    width: 200px;
+}
+
+/* รายการในเมนู */
+.dropdown-menu li {
+    padding: 10px 20px;
+    text-align: left;
+}
+
+/* ลิงก์ในเมนู */
+.dropdown-menu li a {
+    text-decoration: none;
+    color: blue;
+    font-size: 1em;
+    display: block;
+    transition: background-color 0.3s;
+}
+
+.dropdown-menu li a:hover {
+    background-color: #f0f0f0;
+}
+
+/* เส้นคั่น */
+.dropdown-menu hr {
+    margin: 5px 0;
+    border: 0.5px solid #ccc;
+}
+
+/* ลิงก์ออกจากระบบ */
+.logout {
+    color: red;
+    font-weight: bold;
+}
+
+/* แสดงเมนูเมื่อ hover */
+.dropdown:hover .dropdown-menu {
+    display: block;
+}
+.hero-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+.dropdown-menu {
+    display: none;
+}
+.dropdown-menu.show {
+    display: block;
+}

@@ -1,0 +1,202 @@
+<!-- Register Page (register.html) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js"></script>
+    <script src="firebase-config.js" defer></script>
+    <style>
+        /* Styles for the register form */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url('/data/image/IMG_1914.jpeg') no-repeat;
+            min-height: 100vh;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .wrapper {
+            width: 420px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 10px;
+            padding: 30px 40px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(35px);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .wrapper h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .wrapper .input-box {
+            position: relative;
+            width: 100%;
+            height: 50px;
+            margin: 20px 0;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 16px;
+            color: white;
+            padding: 0 20px;
+        }
+
+        .input-box input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .wrapper .button {
+            width: 100%;
+            height: 45px;
+            background: white;
+            border: none;
+            color: black;
+            border-radius: 40px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .wrapper .button:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .wrapper .register-link {
+            font-size: 14px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .wrapper .register-link p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .wrapper .register-link p a {
+            color: #ffcc00;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .wrapper .register-link p a:hover {
+            color: #ff9900;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <body>
+        <div class="wrapper" id="register-wrapper">
+            <form id="register-form">
+                <h1>สมัครสมาชิก</h1>
+                <div class="input-box">
+                    <input type="text" id="register-username" placeholder="ชื่อผู้ใช้" required />
+                </div>
+                <div class="input-box">
+                    <input type="email" id="register-email" placeholder="อีเมล" required />
+                </div>
+                <div class="input-box">
+                    <input type="password" id="register-password" placeholder="รหัสผ่าน" required />
+                </div>
+                <div class="input-box">
+                    <input type="password" id="confirm-password" placeholder="ยืนยันรหัสผ่าน" required />
+                </div>
+                <button type="submit" class="button">สมัครสมาชิก</button>
+                <div class="register-link">
+                    <p>มีบัญชีแล้ว? <a href="/data/main/login/login/login.html">เข้าสู่ระบบ</a></p>
+                </div>
+            </form>
+        </div>
+    
+
+    <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+// 🛠️ ตั้งค่า Firebase
+const firebaseConfig = {
+    apiKey: "AIzaSyDDt0DeKXdJOKQ1eY7TAMuLxX3gU4bvV4c",
+    authDomain: "mywebapp-73bd0.firebaseapp.com",
+    projectId: "mywebapp-73bd0",
+    storageBucket: "mywebapp-73bd0.firebasestorage.app",
+    messagingSenderId: "439566013123",
+    appId: "1:439566013123:web:046b7985c4ee4ff3b58876",
+    measurementId: "G-1REHELSW3P"
+};
+
+// 🔥 เริ่มต้น Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+document.getElementById("register-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const username = document.getElementById("register-username").value;
+    const email = document.getElementById("register-email").value;
+    const password = document.getElementById("register-password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+
+    if (password !== confirmPassword) {
+        alert("❌ รหัสผ่านไม่ตรงกัน!");
+        return;
+    }
+
+    try {
+        // 🔑 สมัครสมาชิก
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        const userId = user.uid;
+
+        console.log("📝 กำลังบันทึกข้อมูล userId:", userId);
+
+        // 🔥 บันทึกข้อมูลไปยัง Firebase Database
+        await set(ref(db, "users/" + userId), {
+            username: username,
+            email: email,
+            profilePicture: ""
+        });
+
+        console.log("✅ ข้อมูลถูกบันทึกเรียบร้อย!");
+
+        alert("✅ สมัครสมาชิกสำเร็จ!");
+        window.location.href = "/data/main/login/login/login.html"; // 🔥 ส่งไปหน้าโปรไฟล์
+    } catch (error) {
+        alert("❌ มีบัญชีอยู่แล้ว: " + error.message);
+    }
+});
+
+    </script>
+</body>
+</html>

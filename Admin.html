@@ -1,0 +1,305 @@
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+    import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js';
+    
+  
+    const firebaseConfig = {
+      apiKey: "AIzaSyDDt0DeKXdJOKQ1eY7TAMuLxX3gU4bvV4c",
+      authDomain: "mywebapp-73bd0.firebaseapp.com",
+      projectId: "mywebapp-73bd0",
+      storageBucket: "mywebapp-73bd0.firebasestorage.app",
+      messagingSenderId: "439566013123",
+      appId: "1:439566013123:web:046b7985c4ee4ff3b58876",
+      measurementId: "G-1REHELSW3P"
+    };
+  
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+  
+    // ฟังก์ชันสำหรับดึงข้อมูลสมาชิกจาก Firebase
+    function fetchUserData() {
+      const userRef = ref(db, 'users/');
+      onValue(userRef, (snapshot) => {
+        const usersContainer = document.getElementById('users-container');
+        usersContainer.innerHTML = ''; // ลบข้อมูลเก่า
+  
+        if (snapshot.exists()) {
+          snapshot.forEach((childSnapshot) => {
+            const userKey = childSnapshot.key;
+            const user = childSnapshot.val();
+            console.log("Fetched User:", user);  // ตรวจสอบข้อมูลที่ดึงมา
+  
+            const userName = user.username || 'No Name';
+            const userEmail = user.email || 'No Email';
+            let userProfilePic = user.profilePicture || 'IMG/icon/default-profile.png';
+  
+            // ตรวจสอบว่าเป็น URL หรือไม่
+            if (user.profilePicture && user.profilePicture.startsWith('http')) {
+  userProfilePic = user.profilePicture;
+} else {
+  userProfilePic = '/data/image/default-profile.png'; // ใช้ภาพโปรไฟล์เริ่มต้นหากไม่พบ URL
+}
+            // สร้างการ์ดผู้ใช้ใหม่
+            const userElement = document.createElement('div');
+            userElement.className = 'user-card';
+            userElement.innerHTML = 
+              `<div class="user-profile">
+                <img src="${userProfilePic}" alt="${userName}" class="user-image">
+                <div class="user-info">
+                  <h3>${userName}</h3>
+                  <p>${userEmail}</p>
+                  <button onclick="editUser('${userKey}')">Edit</button>
+                  <button onclick="deleteUser('${userKey}')">Delete User</button>
+                </div>
+              </div>`;
+            usersContainer.appendChild(userElement);
+          });
+        } else {
+          usersContainer.innerHTML = '<p>No users found.</p>';
+        }
+      });
+    }
+    // ฟังก์ชันสำหรับแก้ไขข้อมูลสมาชิก
+    window.editUser = function(userKey) {
+      const userRef = ref(db, 'users/' + userKey);
+      onValue(userRef, (snapshot) => {
+        const user = snapshot.val();
+        if (user) {
+          // นำข้อมูลไปใส่ในฟอร์มการแก้ไข
+          document.getElementById('editUserName').value = user.username || '';
+          document.getElementById('editUserEmail').value = user.email || '';
+          document.getElementById('editUserProfilePic').value = user.profilePicture || '';
+  
+          // ถ้าผู้ใช้มีโปรไฟล์ภาพให้แสดงใน modal
+          const profileImage = document.getElementById('userImageModal');
+          if (profileImage) {
+            if (user.profilePicture && user.profilePicture.startsWith('http')) {
+              profileImage.src = user.profilePicture; // โหลดภาพจาก URL ที่ถูกต้อง
+            } else {
+              profileImage.src = '/data/image/default-profile.png'; // ใช้ภาพโปรไฟล์เริ่มต้นหากไม่มี
+            }
+          }
+  
+          document.getElementById('editUserForm').onsubmit = function(e) {
+            e.preventDefault();
+            // บันทึกข้อมูลที่แก้ไข
+            const updatedUser = {
+              username: document.getElementById('editUserName').value,
+              email: document.getElementById('editUserEmail').value,
+              profilePicture: document.getElementById('editUserProfilePic').value
+            };
+            set(userRef, updatedUser)
+              .then(() => {
+                alert('อัปเดตผู้ใช้สำเร็จแล้ว');
+                fetchUserData();  // รีเฟรชข้อมูล
+                document.getElementById('editUserForm').reset();  // ล้างฟอร์ม
+              })
+              .catch((error) => {
+                alert('เกิดข้อผิดพลาดในการอัปเดตผู้ใช้:', error.message);
+              });
+          };
+          document.getElementById('editUserModal').style.display = 'block'; // แสดงฟอร์มแก้ไข
+        }
+      });
+    }
+  
+    // ฟังก์ชันสำหรับลบสมาชิกจาก Firebase
+    window.deleteUser = function(userKey) {
+      const userRef = ref(db, 'users/' + userKey);
+      set(userRef, null)
+        .then(() => {
+          alert("ลบผู้ใช้เรียบร้อยแล้ว!");
+          fetchUserData();  // รีเฟรชข้อมูล
+        })
+        .catch((error) => {
+          console.error("เกิดข้อผิดพลาดในการลบผู้ใช้:", error.message);
+          alert("ไม่สามารถลบผู้ใช้ได้ โปรดลองอีกครั้ง");
+        });
+    }
+  
+    // ตรวจสอบสถานะผู้ใช้และดึงข้อมูลเมื่อผู้ใช้ล็อกอิน
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        fetchUserData();  // เรียกใช้ฟังก์ชัน fetchUserData เพื่อดึงข้อมูลสมาชิกเมื่อผู้ใช้ล็อกอิน
+      } else {
+        console.log("ไม่มีผู้ใช้เข้าสู่ระบบ");
+        window.location.href = '/data/login.html';  // ถ้าผู้ใช้ไม่ได้ล็อกอินจะถูกเปลี่ยนหน้าไปที่หน้า login
+      }
+    });
+  </script>
+  
+  <style>
+    /* Global styles */
+/* Global styles */
+body {
+  font-family: 'Arial', sans-serif;
+  background-image: url('/data//image/jojo3.jpg'); /* ใช้ภาพที่คุณอัปโหลด */
+  background-size: cover;
+  background-position: center;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+  background-attachment: fixed; /* ทำให้ภาพพื้นหลังไม่เลื่อนไป */
+}
+    /* User card container */
+    #users-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+    }
+  
+    /* User card styling */
+    .user-card {
+      background-color: rgba(255, 255, 255, 0.8); /* ใช้พื้นหลังโปร่งแสง */
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      margin-bottom: 15px;
+      max-width: 600px;
+      width: 100%;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+  
+    .user-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+  
+    .user-profile {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+    }
+  
+    /* Make profile picture larger */
+    .user-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 20px;
+      border: 2px solid #007bff;
+    }
+  
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+  
+    .user-info h3 {
+      font-size: 18px;
+      color: #007bff;
+      margin: 0;
+    }
+  
+    .user-info p {
+      font-size: 14px;
+      color: #555;
+      margin: 5px 0;
+    }
+  
+    /* Buttons */
+    .user-info button {
+      background-color: #28a745; /* ปรับเป็นสีเขียวเพื่อให้เข้ากับธีมสวน */
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 14px;
+      width: auto;
+      transition: background-color 0.3s ease;
+    }
+  
+    .user-info button:hover {
+      background-color: #218838; /* ปรับให้เข้มขึ้นเมื่อเอาเมาส์ไปวาง */
+    }
+  
+    /* Modal styling */
+    #editUserModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+  
+    .modal-content {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 400px;
+    }
+  
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+  
+    .modal-content button {
+      background-color: #28a745;
+      color: white;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+    }
+  
+    .modal-content button:hover {
+      background-color: #218838;
+    }
+  </style>
+  
+  
+  </head>
+  <body>
+    <h1>ผู้ดูแลระบบ - การจัดการผู้ใช้</h1>
+    <div id="users-container"></div>
+
+    <!-- ปุ่มกลับไปหน้า Login -->
+    <button onclick="goToLogin()">กลับไปหน้า Login</button>
+
+    <!-- Modal for editing user -->
+    <div id="editUserModal">
+      <div class="modal-content">
+        <h2>แก้ไขข้อมูลสมาชิก</h2>
+        <form id="editUserForm">
+          <input type="text" id="editUserName" placeholder="Username" required>
+          <input type="email" id="editUserEmail" placeholder="Email" required>
+          <input type="text" id="editUserProfilePic" placeholder="Profile Picture URL">
+          <button type="submit">บันทึก</button>
+          <button type="button" onclick="document.getElementById('editUserModal').style.display = 'none'">ยกเลิก</button>
+        </form>
+      </div>
+    </div>
+  </body>
+
+  <script>
+    function goToLogin() {
+      window.location.href = '/data/main/login/login/login.html';  // เปลี่ยน URL ตามที่คุณต้องการ
+    }
+  </script>
+  </body>
+  </html>
+  

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โรคของลำต้นทุเรียน</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ปรับแต่งปุ่มดูข้อมูลโรคให้ใหญ่ขึ้น */
+        .info button {
+            background-color: #4CAF50; /* สีพื้นหลัง */
+            color: white; /* สีข้อความ */
+            border: 2px solid #388e3c; /* สีกรอบ */
+            border-radius: 12px; /* มุมโค้ง */
+            padding: 15px 30px; /* ขนาดปุ่ม */
+            font-size: 1.2em; /* ขนาดฟอนต์ */
+            cursor: pointer; /* ให้เคอร์เซอร์เป็นมือเมื่อวางบนปุ่ม */
+            transition: all 0.3s ease; /* การเคลื่อนไหวเมื่อโฮเวอร์ */
+            width: 90%; /* ให้ปุ่มเต็มความกว้าง */
+            max-width: 300px; /* กำหนดขนาดสูงสุดของปุ่ม */
+            margin: 10px auto; /* จัดกึ่งกลาง */
+        }
+
+        .info button:hover {
+            background-color: #388e3c; /* สีพื้นหลังเมื่อโฮเวอร์ */
+            transform: scale(1.1); /* ขยายขนาดปุ่มเมื่อโฮเวอร์ */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* เพิ่มเงาเมื่อโฮเวอร์ */
+        }
+
+        .info button:active {
+            background-color: #2e7d32; /* สีพื้นหลังเมื่อคลิก */
+            transform: scale(1); /* ขนาดปกติเมื่อคลิก */
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div>
+            <a href="#diseases">ข้อมูลโรค</a>
+            <a href="#services" onclick="goToServices()">บริการ</a>
+         
+        </div>
+        <div class="dropdown">
+            <button class="dropdown-toggle">
+                <img src="/data/image/Profile-PNG-File.png" alt="User Avatar" class="avatar">
+                <span class="arrow">&#9662;</span>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a href="#profile" onclick="viewProfile()">Profile</a></li>
+                <hr>
+                <li><a href="#logout" class="logout" onclick="logOut()">ออกจากระบบ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>ปกป้องทุเรียนของคุณ</h1>
+        <p>เราคือผู้เชี่ยวชาญด้านการดูแลและป้องกันโรคของทุเรียน</p>
+        <button onclick="learnMore()">เรียนรู้เพิ่มเติม</button>
+    </section>
+
+    <section class="content">
+        <h2 id="about">เกี่ยวกับเรา</h2>
+        <p>เรามุ่งเน้นให้ความรู้เกี่ยวกับโรคที่พบในทุเรียน และวิธีป้องกันที่ได้ผล</p>
+
+        <h2 id="diseases">ข้อมูลโรคยอดนิยม</h2>
+        <div class="info">
+            <div>
+                <h2>โรคราสีชมพู</h2>
+                <button onclick="learnMore('โรคราสีชมพู')">ดูข้อมูลโรค</button>
+            </div>
+            <div>
+                <h2>โรคราฟิวซาเรียม</h2>
+                <button onclick="viewDisease('Fusarium solani')">ดูข้อมูลโรค</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; โรคของทุเรียน - ทุกสิทธิ์สงวนไว้</p>
+    </footer>
+
+    <script>
+        function learnMore() {
+            alert("เรียนรู้เพิ่มเติมเกี่ยวกับโรคของทุเรียน");
+            location.href = "/main/Road information.html";
+        }
+
+        function viewProfile() {
+            alert("แสดงโปรไฟล์ผู้ใช้");
+            location.href = "profile.html"; // แก้ไขตามเส้นทางจริง
+        }
+
+        function logOut() {
+            if (confirm("คุณต้องการออกจากระบบใช่หรือไม่?")) {
+                alert("ออกจากระบบสำเร็จ");
+                location.href = "/data/main/login/login/login.html"; // หรือเปลี่ยนเส้นทาง
+            }
+        }
+    
+        function viewDisease(disease) {
+            alert("แสดงข้อมูลเพิ่มเติมเกี่ยวกับ " + disease);
+            location.href = "/main/Fusarium solan.html";
+        }
+        
+        // ฟังก์ชันใหม่ที่ทำให้ปุ่มบริการเชื่อมไปที่ t.html
+        function goToServices() {
+            location.href = "t.html";  // ไปยังไฟล์ t.html
+        }
+        document.querySelector('.dropdown-toggle').addEventListener('click', function() {
+    document.querySelector('.dropdown-menu').classList.toggle('show');
+});
+
+    </script>
+</body>
+</html>

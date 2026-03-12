@@ -1,0 +1,3 @@
+0 ไม่เป็นโรค
+1 Fusarium solan
+2 Road information
